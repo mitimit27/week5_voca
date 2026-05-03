@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flora and Ulysses Week 5 Vocabulary Test</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #f43f5e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        body {
+            font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin: 0;
+        }
+        .progress-container {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .quiz-box {
+            margin-bottom: 20px;
+        }
+        .question {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+        .option {
+            padding: 12px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+        .option:hover {
+            border-color: var(--primary);
+            background-color: #f5f3ff;
+        }
+        .option.correct {
+            border-color: #22c55e;
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        .option.wrong {
+            border-color: #ef4444;
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .nav-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--text);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            display: none;
+        }
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 0;
+        }
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-area">
+        <div class="header">
+            <h1>Vocabulary Test: Week 5</h1>
+            <p id="q-counter">Question 1 of 20</p>
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+        </div>
+
+        <div class="quiz-box">
+            <div class="question" id="question-text">단어 뜻</div>
+            <div class="options" id="options-area"></div>
+        </div>
+        
+        <button class="nav-btn" id="next-btn" onclick="nextQuestion()">다음 문제로 이동</button>
+    </div>
+
+    <div class="result-screen" id="result-area">
+        <div class="score-circle" id="score-display">0/20</div>
+        <h2 id="result-message">수고하셨습니다!</h2>
+        <p id="score-text"></p>
+        <button class="nav-btn" style="display: block;" onclick="location.reload()">다시 도전하기</button>
+    </div>
+</div>
+
+<script>
+    const vocabulary = [
+        { word: "Huge", mean: "거대한" },
+        { word: "Confused", mean: "혼란스러운" },
+        { word: "Tragedy", mean: "비극" },
+        { word: "Lonely", mean: "외로운" },
+        { word: "Observe", mean: "관찰하다" },
+        { word: "Grounded", mean: "현실적인/차분한" },
+        { word: "Extended", mean: "내밀다/건넸다" },
+        { word: "Patient", mean: "환자" },
+        { word: "Poised", mean: "태세를 갖춘" },
+        { word: "Fascinating", mean: "매혹적인/흥미로운" },
+        { word: "Murder", mean: "살해(하다)" },
+        { word: "Silent", mean: "조용한" },
+        { word: "Dutifully", mean: "충실하게" },
+        { word: "Opposite", mean: "반대편의" },
+        { word: "Depressed", mean: "우울한" },
+        { word: "Unremitting", mean: "끊임없는" },
+        { word: "Perspective", mean: "관점/시각" },
+        { word: "Treacherous", mean: "배신하는/믿을 수 없는" },
+        { word: "Malfeasance", mean: "부정행위/나쁜 짓" },
+        { word: "Euphemistically", mean: "완곡하게" }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let isAnswered = false;
+
+    function loadQuestion() {
+        isAnswered = false;
+        const current = vocabulary[currentIdx];
+        document.getElementById('q-counter').innerText = `Question ${currentIdx + 1} of 20`;
+        document.getElementById('question-text').innerText = `"${current.word}" 의 올바른 뜻은?`;
+        document.getElementById('progress').style.width = `${((currentIdx + 1) / 20) * 100}%`;
+        document.getElementById('next-btn').style.display = 'none';
+
+        // 보기 생성
+        const optionsArea = document.getElementById('options-area');
+        optionsArea.innerHTML = '';
+
+        let choices = [current.mean];
+        while (choices.length < 4) {
+            let randomMean = vocabulary[Math.floor(Math.random() * vocabulary.length)].mean;
+            if (!choices.includes(randomMean)) choices.push(randomMean);
+        }
+        choices.sort(() => Math.random() - 0.5);
+
+        choices.forEach(choice => {
+            const btn = document.createElement('div');
+            btn.className = 'option';
+            btn.innerText = choice;
+            btn.onclick = () => checkAnswer(btn, choice, current.mean);
+            optionsArea.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(btn, choice, correct) {
+        if (isAnswered) return;
+        isAnswered = true;
+
+        if (choice === correct) {
+            btn.classList.add('correct');
+            score++;
+        } else {
+            btn.classList.add('wrong');
+            // 정답 표시
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => {
+                if (opt.innerText === correct) opt.classList.add('correct');
+            });
+        }
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < vocabulary.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        document.getElementById('score-display').innerText = `${score}/20`;
+        
+        let msg = "";
+        if (score === 20) msg = "완벽해요! 단어 천재군요! 🌟";
+        else if (score >= 15) msg = "훌륭합니다! 거의 다 맞혔어요! 👍";
+        else if (score >= 10) msg = "좋은 시도예요! 조금 더 복습해볼까요? 😊";
+        else msg = "다시 한번 단어를 확인해보세요! 화이팅! 💪";
+        
+        document.getElementById('score-text').innerText = msg;
+    }
+
+    // 첫 문제 로드
+    loadQuestion();
+</script>
+
+</body>
+</html>
